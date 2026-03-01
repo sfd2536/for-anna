@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scene 4</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Playfair Display', serif;
+}
+
+body{
+  height:100vh;
+  background:linear-gradient(-45deg,#f8cdda,#fbd3e9,#f6e6ff,#ffe3f1);
+  background-size:400% 400%;
+  animation:gradientMove 18s ease infinite;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  cursor:pointer;
+  opacity:0;
+  transition:opacity 2s ease;
+  position:relative;
+}
+
+/* Smooth gradient */
+@keyframes gradientMove{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+
+/* Luxury vignette */
+body::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(circle at center,
+    rgba(255,255,255,0.5) 0%,
+    rgba(0,0,0,0.18) 85%);
+  pointer-events:none;
+}
+
+/* Container */
+.container{
+  width:90%;
+  max-width:420px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:30px;
+  text-align:center;
+  transition:opacity 1.2s ease;
+  position:relative;
+  z-index:2;
+}
+
+/* Full Image (NO CROP) */
+img{
+  width:100%;
+  max-width:400px;
+  height:auto;
+  max-height:70vh;
+  object-fit:contain;
+  border-radius:28px;
+  border:1.5px solid rgba(255,255,255,0.8);
+
+  box-shadow:
+    0 35px 90px rgba(90,0,40,0.28),
+    0 0 0 8px rgba(255,255,255,0.2);
+
+  background:rgba(255,255,255,0.35);
+}
+
+/* Romantic Text */
+.text{
+  font-size: clamp(1.15rem, 4.5vw, 1.5rem);
+  font-weight:500;
+  color:#4a001f;
+  min-height:60px;
+  line-height:2;
+  letter-spacing:0.8px;
+  padding:0 15px;
+  text-shadow:0 4px 18px rgba(255,255,255,0.6);
+}
+
+/* Final dramatic text */
+.final-text{
+  font-size: clamp(1.5rem, 6vw, 2rem);
+  font-weight:600;
+  line-height:2.2;
+  letter-spacing:1px;
+}
+
+.only-you{
+  display:block;
+  margin-top:25px;
+  font-size: clamp(2rem, 8vw, 2.8rem);
+  font-weight:700;
+  letter-spacing:2px;
+  opacity:0;
+  transform:translateY(20px);
+  animation:dramaticReveal 2.5s ease forwards 1.2s;
+  color:#6a002d;
+}
+
+@keyframes dramaticReveal{
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+.small{
+  margin-top:35px;
+  font-size:0.85rem;
+  opacity:0.7;
+  color:#4a001f;
+}
+
+/* Luxury glow behind final */
+.glow{
+  position:absolute;
+  width:520px;
+  height:520px;
+  background:radial-gradient(circle,
+    rgba(255,255,255,0.7) 0%,
+    rgba(255,215,160,0.35) 40%,
+    rgba(255,215,160,0) 75%
+  );
+  border-radius:50%;
+  animation:pulse 6s ease-in-out infinite;
+  z-index:-1;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+}
+
+@keyframes pulse{
+  0%{transform:translate(-50%,-50%) scale(0.95); opacity:0.6;}
+  50%{transform:translate(-50%,-50%) scale(1.1); opacity:1;}
+  100%{transform:translate(-50%,-50%) scale(0.95); opacity:0.6;}
+}
+
+/* Golden floating particles */
+.particle{
+  position:absolute;
+  width:6px;
+  height:6px;
+  background:radial-gradient(circle,
+    rgba(255,223,150,0.9) 0%,
+    rgba(255,200,100,0.5) 60%,
+    rgba(255,200,100,0) 100%);
+  border-radius:50%;
+  pointer-events:none;
+  animation:particleFloat linear infinite;
+}
+
+@keyframes particleFloat{
+  0%{
+    transform:translateY(0) translateX(0) scale(1);
+    opacity:0;
+  }
+  20%{opacity:0.9;}
+  100%{
+    transform:translateY(-120vh) translateX(60px) scale(1.8);
+    opacity:0;
+  }
+}
+</style>
+</head>
+
+<body onclick="nextSlide()">
+
+<div class="container" id="content">
+  <img id="photo" src="pic1.jpg">
+  <div class="text" id="caption">
+    I don’t stay just anywhere.
+  </div>
+</div>
+
+<script>
+window.onload = function(){
+  setTimeout(()=>{
+    document.body.style.opacity = "1";
+  },150);
+};
+
+/* Golden luxury particles */
+function createParticle(){
+  const particle = document.createElement("div");
+  particle.classList.add("particle");
+
+  particle.style.left = Math.random() * 100 + "vw";
+  particle.style.bottom = "-10px";
+  particle.style.animationDuration = (14 + Math.random() * 10) + "s";
+  particle.style.width = (4 + Math.random() * 6) + "px";
+  particle.style.height = particle.style.width;
+
+  document.body.appendChild(particle);
+
+  setTimeout(()=>{
+    particle.remove();
+  },25000);
+}
+
+setInterval(createParticle, 800);
+
+const images = [
+  "pic1.jpg",
+  "pic2.jpg",
+  "pic3.jpg",
+  "pic4.jpg",
+  "pic5.jpg"
+];
+
+const lines = [
+  "I don’t stay just anywhere.",
+  "If I’m here,",
+  "it’s because I want to be.",
+  "Not out of habit.",
+  "Not out of confusion."
+];
+
+let index = 0;
+
+function nextSlide(){
+  index++;
+
+  const photo = document.getElementById("photo");
+  const caption = document.getElementById("caption");
+  const content = document.getElementById("content");
+
+  if(index < images.length){
+
+    content.style.opacity = 0;
+
+    setTimeout(()=>{
+      photo.src = images[index];
+      caption.innerText = lines[index];
+      content.style.opacity = 1;
+    },1000);
+
+  }else if(index === images.length){
+
+    content.style.opacity = 0;
+
+    setTimeout(()=>{
+      content.innerHTML = `
+        <div class="glow"></div>
+        <div class="text final-text">
+          So don’t question why I’m here.<br><br>
+          When I stay,<br>
+          I stay for you.
+          <span class="only-you">Only you.</span>
+        </div>
+        <div class="small">Tap anywhere to continue</div>
+      `;
+      content.style.opacity = 1;
+
+    },1000);
+
+  }else{
+    window.location.href = "scene5.html";
+  }
+}
+</script>
+
+</body>
+</html>

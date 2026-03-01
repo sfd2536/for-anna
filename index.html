@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔒 Classified Access</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Georgia",serif;
+}
+
+body{
+  height:100vh;
+  overflow:hidden;
+  background: linear-gradient(135deg,#ffd6e8,#ffeaf4);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  position:relative;
+}
+
+/* PASSWORD BOX */
+.box{
+  background:rgba(255,255,255,0.6);
+  padding:40px;
+  border-radius:20px;
+  text-align:center;
+  box-shadow:0 10px 30px rgba(0,0,0,0.15);
+  width:90%;
+  max-width:320px;
+  z-index:5;
+}
+
+h2{
+  color:#c2185b;
+  margin-bottom:20px;
+}
+
+input{
+  padding:12px;
+  border-radius:20px;
+  border:1px solid #c2185b;
+  outline:none;
+  text-align:center;
+  margin-bottom:15px;
+  width:100%;
+  font-size:1rem;
+}
+
+button{
+  padding:12px 25px;
+  border:none;
+  border-radius:20px;
+  background:#c2185b;
+  color:white;
+  cursor:pointer;
+  font-size:1rem;
+}
+
+#message{
+  margin-top:12px;
+  color:#c2185b;
+  min-height:20px;
+  font-size:0.9rem;
+}
+
+/* SHAKE ANIMATION */
+@keyframes shake{
+  0%{ transform:translateX(0); }
+  20%{ transform:translateX(-8px); }
+  40%{ transform:translateX(8px); }
+  60%{ transform:translateX(-6px); }
+  80%{ transform:translateX(6px); }
+  100%{ transform:translateX(0); }
+}
+
+.shake{
+  animation:shake 0.4s ease;
+}
+
+/* ACCESS GRANTED SCREEN */
+.access-screen{
+  position:fixed;
+  inset:0;
+  background: linear-gradient(135deg,#ffd6e8,#ffeaf4);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:20px;
+  opacity:0;
+  transform:scale(0.95);
+  transition:opacity 0.8s ease, transform 0.8s ease;
+  z-index:10;
+  pointer-events:none;
+}
+
+.access-screen.show{
+  opacity:1;
+  transform:scale(1);
+}
+
+.access-screen h1{
+  font-size: clamp(2rem, 8vw, 3.5rem);
+  color:#c2185b;
+  letter-spacing:2px;
+  animation:popIn 0.8s ease forwards;
+}
+
+@keyframes popIn{
+  0%{ transform:scale(0.8); opacity:0; }
+  100%{ transform:scale(1); opacity:1; }
+}
+
+/* TITLE SCREEN */
+.title-screen{
+  position:fixed;
+  inset:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  cursor:pointer;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 1s ease;
+  z-index:3;
+}
+
+.title-screen.show{
+  opacity:1;
+  pointer-events:auto;
+}
+
+.title-container{
+  transform:scale(0.92);
+  animation:fadeZoom 3s ease forwards;
+  padding:20px;
+}
+
+@keyframes fadeZoom{
+  to{ transform:scale(1); }
+}
+
+h1{
+  font-size: clamp(2rem, 7vw, 3.1rem);
+  font-style:italic;
+  color:#c2185b;
+  margin-bottom:18px;
+}
+
+h3{
+  font-size: clamp(1.2rem, 5vw, 1.6rem);
+  font-style:italic;
+  font-weight:normal;
+  color:#ad1457;
+}
+
+.start-text{
+  margin-top:35px;
+  font-size:0.95rem;
+  color:#880e4f;
+  opacity:0.7;
+  animation:blink 2s infinite;
+}
+
+@keyframes blink{
+  50%{ opacity:0.3; }
+}
+
+/* Floating hearts */
+.heart{
+  position:absolute;
+  bottom:-20px;
+  color:rgba(194,24,91,0.35);
+  pointer-events:none;
+  animation:floatUp linear infinite;
+}
+
+@keyframes floatUp{
+  0%{transform:translateY(0) rotate(0deg);opacity:0;}
+  10%{opacity:0.5;}
+  100%{transform:translateY(-120vh) rotate(360deg);opacity:0;}
+}
+
+/* LOCK SCREEN */
+.lock-screen{
+  position:fixed;
+  inset:0;
+  display:none;
+  justify-content:center;
+  align-items:center;
+  background:#fff5f9;
+  z-index:1000;
+}
+
+.lock-card{
+  background:white;
+  padding:40px 30px;
+  border-radius:25px;
+  box-shadow:0 20px 50px rgba(0,0,0,0.1);
+  text-align:center;
+  width:90%;
+  max-width:400px;
+}
+
+.lock-card h1{
+  font-size:2rem;
+  color:#c2185b;
+  animation:float 1.5s ease-in-out infinite;
+}
+
+.lock-card p{
+  margin-top:15px;
+  color:#777;
+  font-size:1.1rem;
+}
+
+#countdown{
+  margin-top:10px;
+  font-weight:bold;
+  color:#c2185b;
+}
+
+@keyframes float{
+  0%,100%{ transform:translateY(0); }
+  50%{ transform:translateY(-15px); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="box" id="passwordBox">
+  <h2>🔒 Classified Access</h2>
+  <input type="password" id="pass" placeholder="Enter secret code">
+  <br>
+  <button onclick="checkPass()">Unlock</button>
+  <div id="message"></div>
+</div>
+
+<div class="access-screen" id="accessScreen">
+  <h1>💖 ACCESS GRANTED 💖</h1>
+</div>
+
+<div class="title-screen" id="titleScreen" onclick="goNext()">
+  <div class="title-container">
+    <h1>💖 For the one who never asks</h1>
+    <h3>I have something for you… ✨</h3>
+    <div class="start-text">Tap anywhere to begin</div>
+  </div>
+</div>
+
+<div class="lock-screen" id="lockScreen">
+  <div class="lock-card">
+    <h1>Buy Me a Waffle 🧇</h1>
+    <p>Access locked.</p>
+    <div id="countdown"></div>
+  </div>
+</div>
+
+<script>
+let attempts = 0;
+const LOCK_DURATION = 60 * 60 * 1000;
+
+const roastMessages = [
+  "If guessing was a sport, you’d be… participating.",
+  "You thought that would work?",
+  "Error: Brain not found.",
+  "That guess offended the system.",
+  "The password is hiding from you.",
+  "Processing… disappointment detected.",
+  "Security level: amused."
+];
+
+window.onload = function(){
+  const lockTime = localStorage.getItem("lockTime");
+  if(lockTime && Date.now() < lockTime){
+    activateLock(parseInt(lockTime));
+  }
+};
+
+function shakeBox(){
+  const box = document.getElementById("passwordBox");
+  box.classList.add("shake");
+  setTimeout(()=> box.classList.remove("shake"), 400);
+}
+
+function checkPass(){
+  const password = document.getElementById("pass").value.trim();
+  const message = document.getElementById("message");
+
+  if(password === "2536"){
+    showAccess();
+  } else {
+    attempts++;
+    shakeBox();
+
+    if(attempts >= 3){
+      const lockUntil = Date.now() + LOCK_DURATION;
+      localStorage.setItem("lockTime", lockUntil);
+      activateLock(lockUntil);
+    } else {
+      message.innerText = roastMessages[Math.floor(Math.random()*roastMessages.length)];
+    }
+  }
+}
+
+function activateLock(lockUntil){
+  document.getElementById("passwordBox").style.display="none";
+  document.getElementById("lockScreen").style.display="flex";
+
+  const countdown=document.getElementById("countdown");
+
+  const timer=setInterval(()=>{
+    const remaining=lockUntil-Date.now();
+    if(remaining<=0){
+      clearInterval(timer);
+      localStorage.removeItem("lockTime");
+      location.reload();
+    }else{
+      const minutes=Math.floor((remaining/1000)/60);
+      const seconds=Math.floor((remaining/1000)%60);
+      countdown.innerText=`Try again in ${minutes}m ${seconds}s`;
+    }
+  },1000);
+}
+
+function showAccess(){
+  document.getElementById("passwordBox").style.display="none";
+  const access=document.getElementById("accessScreen");
+  access.classList.add("show");
+
+  setTimeout(()=>{
+    access.style.display="none";
+    showTitle();
+  },2000);
+}
+
+function showTitle(){
+  document.getElementById("titleScreen").classList.add("show");
+
+  const hearts=["💗","💖","💕","💞"];
+  for(let i=0;i<35;i++){
+    let heart=document.createElement("div");
+    heart.className="heart";
+    heart.innerHTML=hearts[Math.floor(Math.random()*hearts.length)];
+    heart.style.left=Math.random()*100+"vw";
+    heart.style.fontSize=(8+Math.random()*8)+"px";
+    heart.style.animationDuration=(12+Math.random()*8)+"s";
+    heart.style.animationDelay=Math.random()*-20+"s";
+    document.body.appendChild(heart);
+  }
+}
+
+function goNext(){
+  window.location.href="scene1.html";
+}
+</script>
+
+</body>
+</html>
